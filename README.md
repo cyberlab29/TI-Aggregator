@@ -20,7 +20,7 @@
 <br/>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Browser%20%7C%20Client--Side-navy?style=for-the-badge&logo=google-chrome)](ti-aggregator.html)
+[![Platform](https://img.shields.io/badge/Platform-Browser%20%7C%20Client--Side-navy?style=for-the-badge&logo=google-chrome)](index.html)
 [![No AI/ML](https://img.shields.io/badge/AI%2FML-None-success?style=for-the-badge&logo=shield)](README.md)
 [![Formats](https://img.shields.io/badge/Formats-TXT%20%7C%20CSV%20%7C%20JSON%20%7C%20STIX-orange?style=for-the-badge)](README.md)
 [![IOC Types](https://img.shields.io/badge/IOCs-IP%20%7C%20Domain%20%7C%20URL%20%7C%20Hash%20%7C%20Email-purple?style=for-the-badge)](README.md)
@@ -52,10 +52,10 @@
 - [Usage Guide](#-usage-guide)
 - [Export Formats](#-export-formats)
 - [Demo Data](#-demo-data)
-- [Test Suite](#-test-suite)
-- [Browser Compatibility](#-browser-compatibility)
+- [Testing](#-testing)
+- [Browser Support](#-Browser-Support)
 - [Project Structure](#-project-structure)
-- [Design Philosophy](#-design-philosophy)
+- [Design Principles](#-design-principles)
 - [Contributing](#-contributing)
 - [License](#-license)
 
@@ -79,18 +79,13 @@ The TI Aggregator normalizes all feeds into a **unified IOC schema**, deduplicat
 
 ## 🚀 Live Demo
 
-Open the tool directly in any modern browser — no installation, server, or internet connection required (except for Chart.js CDN):
+Try the live version of **TI-Aggregator** directly in your browser:
 
-```bash
-# Clone the repository
-git clone https://github.com/cyberlab29/TI-Aggregator.git
-cd TI-Aggregator
+🔗 **[Launch TI-Aggregator](https://ti-aggregator-silk.vercel.app/)**
 
-# Open directly in your browser
-xdg-open ti-aggregator.html        # Linux
-open ti-aggregator.html            # macOS
-start ti-aggregator.html           # Windows
-```
+No installation or setup required — simply open the link and start exploring the threat intelligence aggregation workflow.
+
+> **Note:** The application uses simulated threat-intelligence feeds for demonstration purposes.
 
 Then click **⚡ Load Demo Data** on the dashboard to instantly populate the tool with 5 pre-built feeds and see the correlation engine in action.
 
@@ -422,18 +417,18 @@ Basic indicator extraction from STIX bundle structures is supported.
 # Clone and open
 git clone https://github.com/cyberlab29/TI-Aggregator.git
 cd TI-Aggregator
-open ti-aggregator.html            # macOS
-xdg-open ti-aggregator.html       # Linux
-start ti-aggregator.html           # Windows
+open index.html            # macOS
+xdg-open index.html       # Linux
+start index.html           # Windows
 
 # Or serve locally (recommended for URL tab testing)
 python3 -m http.server 8000
-# Open: http://localhost:8000/ti-aggregator.html
+# Open: http://localhost:8000/index.html
 ```
 
 ### First Run (30 seconds)
 
-1. Open `ti-aggregator.html` in your browser
+1. Open `index.html` in your browser
 2. On the Dashboard, click **⚡ Load Demo Data**
 3. Watch the 6-stage pipeline animate and all stats populate
 4. Click any row in **Top Correlated Indicators** → IOC detail panel opens
@@ -570,8 +565,8 @@ Internet Explorer is not supported.
 ## 📁 Project Structure
 
 ```text
-ti-aggregator/
-├── ti-aggregator.html       # Main application
+
+├── index.html       # Main application
 ├── css/
 │   └── ti-aggregator.css    # Application styles
 ├── js/
@@ -672,6 +667,6 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 
 <br/>
 
-[![Open Tool](https://img.shields.io/badge/Open%20Tool-ti--aggregator.html-blue?style=for-the-badge&logo=google-chrome)](ti-aggregator.html)
+[![Open Tool](https://img.shields.io/badge/Open%20Tool-ti--aggregator.html-blue?style=for-the-badge&logo=google-chrome)](index.html)
 
 </div>
