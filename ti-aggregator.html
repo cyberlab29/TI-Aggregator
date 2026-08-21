@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CyberLab Threat Intelligence Aggregator — Non-AI IOC parsing, correlation, and blocklist generation platform for SOC and blue-team operations." />
+  <title>CyberLab // TI Aggregator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/ti-aggregator.css" />
+</head>
+<body>
+
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<div id="app-shell">
+
+  <!-- ══════════════════════════════════════════════════════ SIDEBAR ══ -->
+  <aside id="sidebar" role="navigation" aria-label="Module navigation">
+    <div class="sidebar-logo">
+      <div class="logo-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">CYBER<span class="accent">LAB</span></span>
+        <span class="logo-sub">TI AGGREGATOR</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Analysis</div>
+      <button class="nav-btn active" data-panel="dashboard" id="nav-dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span><span class="nav-tag">HOME</span>
+      </button>
+      <button class="nav-btn" data-panel="feeds" id="nav-feeds">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        <span>Feed Loader</span>
+      </button>
+      <button class="nav-btn" data-panel="explorer" id="nav-explorer">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span>IOC Explorer</span>
+      </button>
+      <div class="nav-section-label" style="margin-top:8px">Intelligence</div>
+      <button class="nav-btn" data-panel="correlation" id="nav-correlation">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 012 2v7"/><path d="M11 18H8a2 2 0 01-2-2V9"/></svg>
+        <span>Correlation</span><span class="nav-tag">CRS</span>
+      </button>
+      <div class="nav-section-label" style="margin-top:8px">Export</div>
+      <button class="nav-btn" data-panel="blocklist" id="nav-blocklist">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 16l3-8 3 8-6 0"/><path d="M2 16l3-8 3 8-6 0"/><path d="M7 20h10M17 8l-5-6-5 6"/></svg>
+        <span>Blocklist</span>
+      </button>
+      <button class="nav-btn" data-panel="report" id="nav-report">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+        <span>TI Report</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div style="font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--tx-muted);text-transform:uppercase">Pipeline Status</div>
+      <span id="sidebar-stats">No data loaded</span>
+    </div>
+  </aside>
+
+  <!-- ════════════════════════════════════════════════════ MAIN WRAP ══ -->
+  <div id="main-wrap">
+
+    <!-- Top Bar -->
+    <header id="topbar" role="banner">
+      <span id="topbar-title">Dashboard</span>
+      <div class="topbar-divider"></div>
+      <div id="topbar-stats"><span style="color:var(--tx-muted)">No feeds loaded</span></div>
+      <div class="topbar-right">
+        <div class="topbar-status"><div class="status-dot"></div><span>Non-AI Platform</span></div>
+        <div class="topbar-divider"></div>
+        <span id="live-clock"></span>
+      </div>
+    </header>
+
+    <main id="content">
+
+      <!-- ══════════════════════════════════════════════ DASHBOARD PANEL ══ -->
+      <section id="panel-dashboard" class="panel active">
+
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Threat Intelligence Dashboard</div>
+            <div class="panel-subtitle">Real-time IOC aggregation — click any stat card or indicator to drill down</div>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('nav-feeds').click()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add Feeds
+            </button>
+          </div>
+        </div>
+
+        <!-- ── Empty State Hero (visible when no data loaded) ─────────── -->
+        <div class="empty-state-hero" id="empty-state-hero">
+          <div class="esh-left">
+            <div class="esh-badge">NO DATA LOADED</div>
+            <h2 class="esh-title">Start with Demo Data</h2>
+            <p class="esh-desc">Load 5 pre-built simulated feeds to instantly populate the dashboard with real correlation results, severity scores, and IOC intelligence — no setup required.</p>
+            <div class="esh-features">
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg> 72+ unique IOCs parsed</span>
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg> 18+ correlated across feeds</span>
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg> Critical IOCs highlighted</span>
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg> Subnet clusters detected</span>
+            </div>
+            <button class="btn-load-demo-hero" onclick="document.getElementById('btn-load-demo').click()">
+              ⚡ Load Demo Data
+            </button>
+          </div>
+          <div class="esh-right">
+            <div class="esh-feed-list">
+              <div class="esh-feed-item"><span class="esh-feed-dot" style="background:#3b82f6"></span><span>Feodo-Tracker-Sim</span><span class="esh-feed-count">20 IOCs</span></div>
+              <div class="esh-feed-item"><span class="esh-feed-dot" style="background:#f97316"></span><span>PhishTank-Sim</span><span class="esh-feed-count">16 IOCs</span></div>
+              <div class="esh-feed-item"><span class="esh-feed-dot" style="background:#a855f7"></span><span>MalwareBazaar-Sim</span><span class="esh-feed-count">18 IOCs</span></div>
+              <div class="esh-feed-item"><span class="esh-feed-dot" style="background:#06b6d4"></span><span>OSINT-Mixed-Sim</span><span class="esh-feed-count">14 IOCs</span></div>
+              <div class="esh-feed-item"><span class="esh-feed-dot" style="background:#eab308"></span><span>CERT-Alert-Sim</span><span class="esh-feed-count">11 IOCs</span></div>
+            </div>
+            <p class="esh-note">Or go to <strong>Feed Loader</strong> to paste your own data, upload a file, or enter a feed URL.</p>
+          </div>
+        </div>
+
+        <!-- ── Processing Pipeline (compact, 6-stage) ──────────────────── -->
+        <div class="pipeline-wrap" id="pipeline-wrap">
+          <div class="pipeline-step" id="pipe-step-load" onclick="document.getElementById('nav-feeds').click()" title="Feed Loader">
+            <div class="pipe-icon-wrap"><span class="pipe-icon">📥</span></div>
+            <div class="pipe-body"><div class="pipe-label">Feeds</div><div class="pipe-count" id="pipe-feeds">0</div></div>
+          </div>
+          <div class="pipe-connector"><div class="pipe-line" id="pipe-line-1"></div><svg class="pipe-arrow-svg" viewBox="0 0 8 12"><path d="M0 0L8 6L0 12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="pipeline-step" id="pipe-step-parse">
+            <div class="pipe-icon-wrap"><span class="pipe-icon">🔍</span></div>
+            <div class="pipe-body"><div class="pipe-label">Parse</div><div class="pipe-count" id="pipe-parsed">0</div></div>
+          </div>
+          <div class="pipe-connector"><div class="pipe-line" id="pipe-line-2"></div><svg class="pipe-arrow-svg" viewBox="0 0 8 12"><path d="M0 0L8 6L0 12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="pipeline-step" id="pipe-step-normalize">
+            <div class="pipe-icon-wrap"><span class="pipe-icon">🔧</span></div>
+            <div class="pipe-body"><div class="pipe-label">Normalize</div><div class="pipe-count" id="pipe-normalized">0</div></div>
+          </div>
+          <div class="pipe-connector"><div class="pipe-line" id="pipe-line-3"></div><svg class="pipe-arrow-svg" viewBox="0 0 8 12"><path d="M0 0L8 6L0 12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="pipeline-step" id="pipe-step-correlate" onclick="document.getElementById('nav-correlation').click()" title="Correlation Engine">
+            <div class="pipe-icon-wrap"><span class="pipe-icon">🔗</span></div>
+            <div class="pipe-body"><div class="pipe-label">Correlate</div><div class="pipe-count" id="pipe-correlated">0</div></div>
+          </div>
+          <div class="pipe-connector"><div class="pipe-line" id="pipe-line-4"></div><svg class="pipe-arrow-svg" viewBox="0 0 8 12"><path d="M0 0L8 6L0 12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="pipeline-step" id="pipe-step-blocklist" onclick="document.getElementById('nav-blocklist').click()" title="Blocklist Generator">
+            <div class="pipe-icon-wrap"><span class="pipe-icon">🛡</span></div>
+            <div class="pipe-body"><div class="pipe-label">Blocklist</div><div class="pipe-count" id="pipe-blocklists">0</div></div>
+          </div>
+          <div class="pipe-connector"><div class="pipe-line" id="pipe-line-5"></div><svg class="pipe-arrow-svg" viewBox="0 0 8 12"><path d="M0 0L8 6L0 12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="pipeline-step" id="pipe-step-report" onclick="document.getElementById('nav-report').click()" title="TI Report">
+            <div class="pipe-icon-wrap"><span class="pipe-icon">📊</span></div>
+            <div class="pipe-body"><div class="pipe-label">Report</div><div class="pipe-count" id="pipe-report-ready">—</div></div>
+          </div>
+        </div>
+
+        <!-- ── Stat Cards (clickable → filter Explorer) ──────────────────── -->
+        <div class="stat-grid">
+          <div class="stat-card stat-clickable" onclick="TIApp.filterExplorer('all','all')" title="View all IOCs">
+            <div class="stat-label"><span class="dot" style="background:var(--accent)"></span>Total IOCs</div>
+            <div class="stat-value accent" id="stat-total">0</div>
+            <div class="stat-sub">Click to explore all ↗</div>
+          </div>
+          <div class="stat-card stat-clickable stat-crit-hover" onclick="TIApp.filterExplorer('all','critical')" title="View Critical IOCs">
+            <div class="stat-label"><span class="dot" style="background:var(--sev-critical)"></span>Correlated</div>
+            <div class="stat-value crit" id="stat-correlated">0</div>
+            <div class="stat-sub">Click to view critical ↗</div>
+          </div>
+          <div class="stat-card" title="Active feed sources">
+            <div class="stat-label"><span class="dot" style="background:var(--sev-high)"></span>Active Feeds</div>
+            <div class="stat-value" id="stat-feeds">0</div>
+            <div class="stat-sub">Sources loaded</div>
+          </div>
+          <div class="stat-card stat-clickable" onclick="TIApp.filterExplorer('ip','all')" title="View IP indicators">
+            <div class="stat-label"><span class="dot" style="background:var(--type-ip)"></span>IPs Blocked</div>
+            <div class="stat-value" id="stat-ip">0</div>
+            <div class="stat-sub">Click to filter IPs ↗</div>
+          </div>
+        </div>
+
+        <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px">
+          <div class="stat-card stat-clickable" style="padding:12px 16px" onclick="TIApp.filterExplorer('domain','all')">
+            <div class="stat-label"><span class="dot" style="background:var(--type-domain)"></span>Domains</div>
+            <div class="stat-value" style="font-size:22px" id="stat-domain">0</div>
+          </div>
+          <div class="stat-card stat-clickable" style="padding:12px 16px" onclick="TIApp.filterExplorer('url','all')">
+            <div class="stat-label"><span class="dot" style="background:var(--type-url)"></span>URLs</div>
+            <div class="stat-value" style="font-size:22px" id="stat-url">0</div>
+          </div>
+          <div class="stat-card stat-clickable" style="padding:12px 16px" onclick="TIApp.filterExplorer('hash','all')">
+            <div class="stat-label"><span class="dot" style="background:var(--type-hash)"></span>Hashes</div>
+            <div class="stat-value" style="font-size:22px" id="stat-hash">0</div>
+          </div>
+          <div class="stat-card stat-clickable" style="padding:12px 16px" onclick="TIApp.filterExplorer('email','all')">
+            <div class="stat-label"><span class="dot" style="background:var(--type-email)"></span>Emails</div>
+            <div class="stat-value" style="font-size:22px" id="stat-email">0</div>
+          </div>
+        </div>
+
+        <!-- Top Correlated IOCs table (primary intelligence display) -->
+        <div class="table-wrap" style="margin-bottom:22px" id="top-corr-wrap">
+          <div class="table-toolbar">
+            <div style="display:flex;align-items:center;gap:10px;flex:1">
+              <span class="table-toolbar-title" style="color:var(--sev-critical);">🔗 Top Correlated Indicators</span>
+              <span class="top-corr-badge" id="top-corr-badge">0 correlated</span>
+            </div>
+            <span style="font-size:12px;color:var(--tx-muted)">Appears in 2+ independent feeds · click to inspect</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>IOC Value</th>
+                <th>Type</th>
+                <th>Feeds</th>
+                <th>CRS Score</th>
+                <th>Risk Level</th>
+                <th>Category</th>
+                <th>Sources</th>
+              </tr>
+            </thead>
+            <tbody id="top-corr-tbody">
+              <tr><td colspan="7" class="empty-cell">Load demo data to see correlated threat indicators here — <strong>⚡ Load Demo Data</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Correlation Risk Score Distribution bar -->
+        <div class="severity-bar-wrap">
+          <div class="severity-bar-label">
+            Correlation Risk Score (CRS) Distribution
+            <span class="crs-tooltip-wrap" tabindex="0">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;color:var(--tx-muted)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div class="crs-tooltip">
+                <strong>What is CRS?</strong><br>
+                The Correlation Risk Score is a project-defined metric (0–100) that reflects <em>how many independent feeds</em> confirm the same indicator — not a claim of confirmed maliciousness.<br><br>
+                <strong>1 feed</strong> → Low (15) &nbsp; <strong>2 feeds</strong> → Medium (45)<br>
+                <strong>3 feeds</strong> → High (72) &nbsp; <strong>4+ feeds</strong> → Critical (85–100)
+              </div>
+            </span>
+            &nbsp;—&nbsp;
+            <span style="color:var(--sev-critical)">■ Critical</span>
+            <span style="margin-left:8px;color:var(--sev-high)">■ High</span>
+            <span style="margin-left:8px;color:var(--sev-medium)">■ Medium</span>
+            <span style="margin-left:8px;color:var(--sev-low)">■ Low</span>
+          </div>
+          <div id="severity-bar"></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid" style="margin-bottom:22px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">IOC Type Distribution</span></div>
+            <div class="chart-wrap"><canvas id="chart-ioc-types"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Severity Breakdown</span></div>
+            <div class="chart-wrap"><canvas id="chart-risk-dist"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Feed chart -->
+        <div class="card" style="margin-bottom:22px">
+          <div class="card-header"><span class="card-title">IOCs by Feed Source</span></div>
+          <div style="height:200px"><canvas id="chart-by-feed"></canvas></div>
+        </div>
+
+        <!-- Bottom: Top IOCs + Activity Log side by side -->
+        <div class="dashboard-bottom-grid">
+          <div class="table-wrap">
+            <div class="table-toolbar">
+              <span class="table-toolbar-title">Top Indicators by CRS</span>
+              <span style="font-size:12px;color:var(--tx-muted)">Click a row to inspect</span>
+            </div>
+            <table>
+              <thead><tr><th>IOC Value</th><th>Type</th><th>Risk</th><th>Feeds</th><th>CRS</th></tr></thead>
+              <tbody id="top-iocs-tbody">
+                <tr><td colspan="5" class="empty-cell">Load demo data or paste a feed — <strong>Feed Loader</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Activity Log -->
+          <div class="activity-wrap">
+            <div class="activity-header">
+              <span class="card-title">Activity Log</span>
+              <button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="TIApp.clearLog()">Clear</button>
+            </div>
+            <div id="activity-log" class="activity-log">
+              <div class="activity-empty">No activity yet — load a feed to begin</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ══════════════════════════════════════════ FEED LOADER PANEL ══ -->
+      <section id="panel-feeds" class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Feed Loader</div>
+            <div class="panel-subtitle">Import IOC feeds from text, file, or URL — then auto-parse and correlate</div>
+          </div>
+        </div>
+
+        <!-- Module explanation banner -->
+        <div class="module-info" id="info-feeds">
+          <div class="module-info-header" onclick="TIApp.toggleInfo('feeds')">
+            <div class="module-info-left">
+              <div class="module-info-icon">ℹ</div>
+              <div>
+                <div class="module-info-title">How Feed Loader Works</div>
+                <div class="module-info-desc">Ingest threat intelligence from multiple sources and feed them into the pipeline</div>
+              </div>
+            </div>
+            <svg class="module-info-chevron" id="chevron-feeds" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+          <div class="module-info-body" id="info-body-feeds">
+            <div class="info-steps">
+              <div class="info-step"><span class="step-num">1</span><div><strong>Select a source</strong> — Paste raw text, upload a .txt/.csv/.json file, or enter a public TI feed URL.</div></div>
+              <div class="info-step"><span class="step-num">2</span><div><strong>Auto-detect format</strong> — The parser automatically identifies TXT, CSV, JSON, or STIX 2.x bundles.</div></div>
+              <div class="info-step"><span class="step-num">3</span><div><strong>Defang support</strong> — Obfuscated indicators like <code>hxxp://</code> or <code>evil[.]com</code> are automatically restored.</div></div>
+              <div class="info-step"><span class="step-num">4</span><div><strong>Results flow automatically</strong> — Parsed IOCs are normalized, deduplicated, and sent to the Correlation Engine instantly.</div></div>
+            </div>
+            <div class="info-types-row">
+              <span class="info-type-badge" style="color:#93c5fd">IPv4/IPv6</span>
+              <span class="info-type-badge" style="color:#67e8f9">Domains</span>
+              <span class="info-type-badge" style="color:#fdba74">URLs</span>
+              <span class="info-type-badge" style="color:#d8b4fe">MD5/SHA1/SHA256/SHA512</span>
+              <span class="info-type-badge" style="color:#fde047">Email addresses</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demo Hero -->
+        <div class="demo-hero">
+          <div class="demo-hero-text">
+            <h2>⚡ Load Demo Data</h2>
+            <p>Instantly load <strong>5 pre-built simulated feeds</strong> with intentional overlaps to showcase the Correlation Risk Score engine. No external requests needed.</p>
+            <div class="demo-feeds-list">
+              <span>Feodo-Tracker-Sim — C2 Botnet IPs (20 entries)</span>
+              <span>PhishTank-Sim — Phishing URLs &amp; Domains (16 entries)</span>
+              <span>MalwareBazaar-Sim — Malware File Hashes (18 entries)</span>
+              <span>OSINT-Mixed-Sim — Mixed IOC types (14 entries)</span>
+              <span>CERT-Alert-Sim — Priority advisory IOCs (11 entries)</span>
+            </div>
+          </div>
+          <button id="btn-load-demo" class="btn btn-demo">⚡ Load Demo Data</button>
+        </div>
+
+        <div class="feed-tabs" role="tablist">
+          <button data-feed-tab="text" class="active" role="tab">Paste Text</button>
+          <button data-feed-tab="file" role="tab">Upload File</button>
+          <button data-feed-tab="url"  role="tab">From URL</button>
+        </div>
+
+        <div data-feed-content="text" class="active" style="margin-bottom:20px">
+          <div style="display:grid;grid-template-columns:200px 1fr;gap:14px;margin-bottom:12px;align-items:end">
+            <div class="field-group">
+              <label class="field-label" for="feed-name-input">Feed Name</label>
+              <input type="text" id="feed-name-input" placeholder="e.g. Custom-TI-Feed" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Supported formats: TXT, CSV, JSON, STIX 2.x</label>
+              <textarea id="feed-text-input" placeholder="Paste IOC feed data here…&#10;One indicator per line, or CSV / JSON / STIX bundle.&#10;&#10;Defanged formats: hxxp://, [.], (.), [dot]&#10;&#10;Example:&#10;185.220.101.1&#10;malware-c2.ru&#10;5f4dcc3b5aa765d61d8327deb882cf99"></textarea>
+            </div>
+          </div>
+          <button id="btn-load-text" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16,16 12,12 8,16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+            Parse &amp; Load Feed
+          </button>
+        </div>
+
+        <div data-feed-content="file" style="margin-bottom:20px">
+          <label class="file-drop-zone" onmouseover="this.classList.add('hover')" onmouseout="this.classList.remove('hover')">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Drop a file here or <strong style="color:var(--accent)">click to browse</strong></span>
+            <span style="font-size:11.5px;color:var(--tx-muted)">Accepts .txt .csv .json — auto-format detection</span>
+            <input type="file" id="feed-file-input" accept=".txt,.csv,.json,.stix" style="display:none" />
+          </label>
+        </div>
+
+        <div data-feed-content="url" style="margin-bottom:20px">
+          <div class="field-group" style="margin-bottom:12px">
+            <label class="field-label" for="feed-url-input">Feed URL</label>
+            <div style="display:flex;gap:10px">
+              <input type="url" id="feed-url-input" placeholder="https://feodotracker.abuse.ch/downloads/ipblocklist.csv" style="flex:1" />
+              <button id="btn-load-url" class="btn btn-primary">Fetch Feed</button>
+            </div>
+          </div>
+          <div class="cors-notice">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span><strong>CORS-Limited (Simulated):</strong> Browser security prevents direct cross-origin requests to external TI feeds. Entering known feed URLs (Feodo, PhishTank, MalwareBazaar, OTX, CERT) will load representative simulated data. For live feeds, download the file manually and use the <strong>Upload File</strong> tab instead.</span>
+          </div>
+        </div>
+
+        <div class="feed-list-wrap">
+          <div class="feed-list-header">
+            <span>Loaded Feeds</span>
+            <button id="btn-clear-feeds" class="btn btn-danger" style="padding:5px 12px;font-size:12px">Clear All</button>
+          </div>
+          <div id="feed-list"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════ IOC EXPLORER PANEL ══ -->
+      <section id="panel-explorer" class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">IOC Explorer</div>
+            <div class="panel-subtitle">Browse, filter, and inspect all normalized indicators — click any row for full details</div>
+          </div>
+        </div>
+
+        <div class="module-info" id="info-explorer">
+          <div class="module-info-header" onclick="TIApp.toggleInfo('explorer')">
+            <div class="module-info-left">
+              <div class="module-info-icon">ℹ</div>
+              <div>
+                <div class="module-info-title">How IOC Explorer Works</div>
+                <div class="module-info-desc">Search, filter and inspect every indicator from all loaded feeds in one unified view</div>
+              </div>
+            </div>
+            <svg class="module-info-chevron" id="chevron-explorer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+          <div class="module-info-body" id="info-body-explorer">
+            <div class="info-steps">
+              <div class="info-step"><span class="step-num">1</span><div><strong>All IOCs are normalized</strong> — IPs, domains, URLs, hashes, and emails are standardized into a unified schema with consistent formatting.</div></div>
+              <div class="info-step"><span class="step-num">2</span><div><strong>Filter by type or risk</strong> — Use the dropdowns to narrow by IOC type (IP, Domain, URL, Hash, Email) or Correlation Risk Score level.</div></div>
+              <div class="info-step"><span class="step-num">3</span><div><strong>Search across all fields</strong> — The search bar queries IOC values, categories, and source feed names simultaneously.</div></div>
+              <div class="info-step"><span class="step-num">4</span><div><strong>Click any row</strong> — Opens the IOC Detail Panel with full metadata, CRS score visualization, co-occurring indicators, and recommended defensive action.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="explorer-filters" style="flex:1">
+              <div class="explorer-search-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" id="explorer-search" placeholder="Search IOC value, category, or source…" />
+              </div>
+              <select id="explorer-type" class="filter-select">
+                <option value="all">All Types</option>
+                <option value="ip">IP</option>
+                <option value="domain">Domain</option>
+                <option value="url">URL</option>
+                <option value="hash">Hash</option>
+                <option value="email">Email</option>
+              </select>
+              <select id="explorer-risk" class="filter-select">
+                <option value="all">All Risk Levels</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <span id="explorer-count" style="font-size:12.5px;color:var(--tx-secondary);white-space:nowrap">0 IOCs</span>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>IOC Value</th><th>Type</th><th>Risk Level</th><th class="centered">CRS</th><th class="centered">Feeds</th><th>Category</th><th>Sources</th></tr></thead>
+            <tbody id="explorer-tbody">
+              <tr><td colspan="7" class="empty-cell">Load feeds first to explore IOCs</td></tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <button id="explorer-prev" class="btn btn-ghost" style="padding:5px 10px;font-size:12px">← Prev</button>
+            <button id="explorer-next" class="btn btn-ghost" style="padding:5px 10px;font-size:12px">Next →</button>
+            <span id="explorer-page-info" style="margin-left:auto;font-size:12px;color:var(--tx-muted)">Page 1 of 1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════ CORRELATION ENGINE PANEL ══ -->
+      <section id="panel-correlation" class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Correlation Engine</div>
+            <div class="panel-subtitle">IOCs confirmed across multiple feeds receive a higher Correlation Risk Score (CRS)</div>
+          </div>
+        </div>
+
+        <div class="module-info" id="info-correlation">
+          <div class="module-info-header" onclick="TIApp.toggleInfo('correlation')">
+            <div class="module-info-left">
+              <div class="module-info-icon">ℹ</div>
+              <div>
+                <div class="module-info-title">How the Correlation Engine Works</div>
+                <div class="module-info-desc">Cross-feed deduplication and frequency-based risk scoring without any AI/ML</div>
+              </div>
+            </div>
+            <svg class="module-info-chevron" id="chevron-correlation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+          <div class="module-info-body" id="info-body-correlation">
+            <div class="info-steps">
+              <div class="info-step"><span class="step-num">1</span><div><strong>Cross-feed deduplication</strong> — When the same IOC appears in multiple feeds, it is merged into a single entry rather than repeated.</div></div>
+              <div class="info-step"><span class="step-num">2</span><div><strong>Correlation Risk Score (CRS)</strong> — A deterministic score (0–100) assigned based on how many independent feeds confirm the same indicator. More feeds = higher confidence.</div></div>
+              <div class="info-step"><span class="step-num">3</span><div><strong>Overlap matrix</strong> — A visual grid shows how many IOCs two feeds share, revealing infrastructure overlap between threat actor campaigns.</div></div>
+              <div class="info-step"><span class="step-num">4</span><div><strong>Subnet clustering</strong> — IPs sharing the same /24 subnet are grouped together, revealing malicious hosting blocks or CDN abuse patterns.</div></div>
+            </div>
+            <div class="info-crs-bands">
+              <div class="crs-band"><span class="crs-band-dot" style="background:var(--sev-low)"></span><strong>1 feed → Low (CRS 15)</strong> — Single-source sighting, treat as informational</div>
+              <div class="crs-band"><span class="crs-band-dot" style="background:var(--sev-medium)"></span><strong>2 feeds → Medium (CRS 45)</strong> — Corroborated, escalate for review</div>
+              <div class="crs-band"><span class="crs-band-dot" style="background:var(--sev-high)"></span><strong>3 feeds &rarr; High (CRS 72)</strong> &mdash; High confidence, prioritize analyst review and blocking according to policy</div>
+              <div class="crs-band"><span class="crs-band-dot" style="background:var(--sev-critical)"></span><strong>4+ feeds &rarr; Critical (CRS 85&ndash;100)</strong> &mdash; Highly corroborated, prioritize blocking and investigation</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="corr-stats-row">
+          <div class="stat-card">
+            <div class="stat-label"><span class="dot" style="background:var(--sev-high)"></span>Correlated IOCs</div>
+            <div class="stat-value high" id="corr-count">0</div>
+            <div class="stat-sub">Appear in 2+ feeds</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><span class="dot" style="background:var(--sev-critical)"></span>Critical (CRS 85+)</div>
+            <div class="stat-value crit" id="corr-critical">0</div>
+            <div class="stat-sub">4+ feed confirmations</div>
+          </div>
+          <div class="stat-card" style="background:rgba(59,130,246,.04);border-color:var(--border-accent)">
+            <div class="stat-label" style="color:var(--accent)">CRS Scoring Logic</div>
+            <div style="font-size:12px;color:var(--tx-secondary);line-height:1.8;margin-top:6px">
+              1 feed → <span style="color:var(--sev-low)">Low (15)</span><br>
+              2 feeds → <span style="color:var(--sev-medium)">Medium (45)</span><br>
+              3 feeds → <span style="color:var(--sev-high)">High (72)</span><br>
+              4+ feeds → <span style="color:var(--sev-critical)">Critical (85–100)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="corr-chart-wrap">
+          <div class="card">
+            <div class="card-header"><span class="card-title">IOC Frequency Distribution</span></div>
+            <div class="chart-wrap"><canvas id="chart-correlation"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Cross-Feed Overlap Matrix</span></div>
+            <div id="cross-matrix" style="overflow-x:auto;max-height:240px;overflow-y:auto">
+              <div class="empty-state-sm">Load 2+ feeds to see the overlap matrix</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:22px">
+          <div class="table-toolbar">
+            <span class="table-toolbar-title">Correlated Indicators</span>
+            <span style="font-size:12px;color:var(--tx-muted)">IOCs appearing in multiple feeds — click to inspect</span>
+          </div>
+          <table>
+            <thead><tr><th>IOC Value</th><th>Type</th><th>CRS Score</th><th class="centered">Feeds</th><th>Sources</th><th>Risk Level</th></tr></thead>
+            <tbody id="corr-tbody">
+              <tr><td colspan="6" class="empty-cell">Load multiple feeds to see correlation results</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">IP Subnet Clusters (/24 Groups)</span>
+            <span style="font-size:12px;color:var(--tx-muted)">2+ IPs sharing the same /24 subnet</span>
+          </div>
+          <div id="subnet-clusters"><div class="empty-state-sm">No subnet clusters detected</div></div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════ BLOCKLIST GENERATOR ══ -->
+      <section id="panel-blocklist" class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Blocklist Generator</div>
+            <div class="panel-subtitle">Export category-specific blocklists in TXT, CSV, or JSON for immediate defensive deployment</div>
+          </div>
+        </div>
+
+        <div class="module-info" id="info-blocklist">
+          <div class="module-info-header" onclick="TIApp.toggleInfo('blocklist')">
+            <div class="module-info-left">
+              <div class="module-info-icon">ℹ</div>
+              <div>
+                <div class="module-info-title">How Blocklist Generator Works</div>
+                <div class="module-info-desc">Transform correlated IOCs into deployment-ready blocklists for your security stack</div>
+              </div>
+            </div>
+            <svg class="module-info-chevron" id="chevron-blocklist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+          <div class="module-info-body" id="info-body-blocklist">
+            <div class="info-steps">
+              <div class="info-step"><span class="step-num">1</span><div><strong>Choose a risk threshold</strong> — Filter by All, Medium+, High+, or Critical-only to control which indicators make it into each blocklist.</div></div>
+              <div class="info-step"><span class="step-num">2</span><div><strong>Select a format</strong> — TXT for direct firewall import, CSV for enriched SIEM ingestion, JSON for API-driven tools and orchestration platforms.</div></div>
+              <div class="info-step"><span class="step-num">3</span><div><strong>Download and deploy</strong> — Each file includes timestamps, source attribution, and usage comments for documentation and audit purposes.</div></div>
+            </div>
+            <div class="info-deploy-targets">
+              <div class="deploy-target"><span class="deploy-icon">🔒</span><span><strong>IP Blocklist</strong> → Perimeter FW / NGFW / ACL</span></div>
+              <div class="deploy-target"><span class="deploy-icon">🌐</span><span><strong>Domain List</strong> → DNS Sinkhole / Web Proxy</span></div>
+              <div class="deploy-target"><span class="deploy-icon">🔗</span><span><strong>URL Blocklist</strong> → Web Gateway / Proxy</span></div>
+              <div class="deploy-target"><span class="deploy-icon">#</span><span><strong>Hash List</strong> → EDR / AV / App Allow-list</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bl-grid">
+          <div class="bl-card">
+            <div class="bl-card-header">
+              <div class="bl-icon bl-icon-ip">🔒</div>
+              <div><div class="bl-card-title" style="color:#93c5fd">IP Firewall Blocklist</div><div class="bl-card-desc">Deny inbound/outbound to malicious IPs.<br>Use with perimeter FW, NGFW, or ACL.</div></div>
+            </div>
+            <div><div class="bl-count" id="bl-count-ip">0</div><div class="bl-count-label">IP addresses ready</div></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <select id="bl-filter-ip" class="filter-select" style="flex:1">
+                <option value="all">All risk levels</option>
+                <option value="medium">Medium and above</option>
+                <option value="high">High and above</option>
+                <option value="critical">Critical only</option>
+              </select>
+            </div>
+            <div class="bl-actions">
+              <button class="bl-dl-btn" data-bl-download data-type="ip" data-format="txt">TXT</button>
+              <button class="bl-dl-btn" data-bl-download data-type="ip" data-format="csv">CSV</button>
+              <button class="bl-dl-btn" data-bl-download data-type="ip" data-format="json">JSON</button>
+            </div>
+          </div>
+          <div class="bl-card">
+            <div class="bl-card-header">
+              <div class="bl-icon bl-icon-domain">🌐</div>
+              <div><div class="bl-card-title" style="color:#67e8f9">Domain Block List</div><div class="bl-card-desc">Block DNS resolution of malicious domains.<br>Use with DNS sinkhole or web proxy.</div></div>
+            </div>
+            <div><div class="bl-count" id="bl-count-domain">0</div><div class="bl-count-label">Domains ready</div></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <select id="bl-filter-domain" class="filter-select" style="flex:1">
+                <option value="all">All risk levels</option>
+                <option value="medium">Medium and above</option>
+                <option value="high">High and above</option>
+                <option value="critical">Critical only</option>
+              </select>
+            </div>
+            <div class="bl-actions">
+              <button class="bl-dl-btn" data-bl-download data-type="domain" data-format="txt">TXT</button>
+              <button class="bl-dl-btn" data-bl-download data-type="domain" data-format="csv">CSV</button>
+              <button class="bl-dl-btn" data-bl-download data-type="domain" data-format="json">JSON</button>
+            </div>
+          </div>
+          <div class="bl-card">
+            <div class="bl-card-header">
+              <div class="bl-icon bl-icon-url">🔗</div>
+              <div><div class="bl-card-title" style="color:#fdba74">URL Blocklist</div><div class="bl-card-desc">Block specific malicious URLs at the gateway.<br>Use with proxy server or browser controls.</div></div>
+            </div>
+            <div><div class="bl-count" id="bl-count-url">0</div><div class="bl-count-label">URLs ready</div></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <select id="bl-filter-url" class="filter-select" style="flex:1">
+                <option value="all">All risk levels</option>
+                <option value="medium">Medium and above</option>
+                <option value="high">High and above</option>
+                <option value="critical">Critical only</option>
+              </select>
+            </div>
+            <div class="bl-actions">
+              <button class="bl-dl-btn" data-bl-download data-type="url" data-format="txt">TXT</button>
+              <button class="bl-dl-btn" data-bl-download data-type="url" data-format="csv">CSV</button>
+              <button class="bl-dl-btn" data-bl-download data-type="url" data-format="json">JSON</button>
+            </div>
+          </div>
+          <div class="bl-card">
+            <div class="bl-card-header">
+              <div class="bl-icon bl-icon-hash">#</div>
+              <div><div class="bl-card-title" style="color:#d8b4fe">File Hash Blocklist (EDR)</div><div class="bl-card-desc">Block malware by file hash on endpoints.<br>Use with EDR / AV or app whitelisting.</div></div>
+            </div>
+            <div><div class="bl-count" id="bl-count-hash">0</div><div class="bl-count-label">Hashes ready</div></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <select id="bl-filter-hash" class="filter-select" style="flex:1">
+                <option value="all">All risk levels</option>
+                <option value="medium">Medium and above</option>
+                <option value="high">High and above</option>
+                <option value="critical">Critical only</option>
+              </select>
+            </div>
+            <div class="bl-actions">
+              <button class="bl-dl-btn" data-bl-download data-type="hash" data-format="txt">TXT</button>
+              <button class="bl-dl-btn" data-bl-download data-type="hash" data-format="csv">CSV</button>
+              <button class="bl-dl-btn" data-bl-download data-type="hash" data-format="json">JSON</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md);padding:16px 20px;font-size:12.5px;color:var(--tx-secondary);line-height:1.7">
+          <strong style="color:var(--tx-primary)">Deployment Notes</strong><br>
+          All exports include comment headers with generation timestamp, source info, and usage guidance. CSV/JSON formats include full IOC metadata (CRS score, frequency, sources, timestamps) for enriched SIEM ingestion. Filter by risk level to export only high-confidence indicators for production use.
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════ TI REPORT PANEL ══ -->
+      <section id="panel-report" class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">TI Report</div>
+            <div class="panel-subtitle">Generate and export a full executive-ready Threat Intelligence report</div>
+          </div>
+        </div>
+
+        <div class="module-info" id="info-report">
+          <div class="module-info-header" onclick="TIApp.toggleInfo('report')">
+            <div class="module-info-left">
+              <div class="module-info-icon">ℹ</div>
+              <div>
+                <div class="module-info-title">How TI Report Works</div>
+                <div class="module-info-desc">Compile all intelligence into a structured report suitable for SOC teams and management</div>
+              </div>
+            </div>
+            <svg class="module-info-chevron" id="chevron-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
+          </div>
+          <div class="module-info-body" id="info-body-report">
+            <div class="info-steps">
+              <div class="info-step"><span class="step-num">1</span><div><strong>Live preview</strong> — The report below updates automatically whenever feeds are loaded or data changes.</div></div>
+              <div class="info-step"><span class="step-num">2</span><div><strong>Export as HTML</strong> — Downloads a self-contained, styled report file you can share with your team or archive for documentation.</div></div>
+              <div class="info-step"><span class="step-num">3</span><div><strong>Print to PDF</strong> — Use the browser's Print function (Ctrl+P) on the exported HTML file to generate a professional PDF report.</div></div>
+              <div class="info-step"><span class="step-num">4</span><div><strong>Raw data exports</strong> — Export the full IOC dataset as JSON (for SIEM/SOAR ingestion) or CSV (for spreadsheet analysis).</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-actions">
+          <button id="btn-export-report" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export HTML Report
+          </button>
+          <button id="btn-export-json" class="btn btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Full IOC JSON
+          </button>
+          <button id="btn-export-csv" class="btn btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export IOC CSV
+          </button>
+          <button class="btn btn-ghost" onclick="window.frames['report-preview']?.print()" style="margin-left:auto">
+            🖨 Print / Save PDF
+          </button>
+        </div>
+        <iframe id="report-preview" title="TI Report Preview" srcdoc="<html><body style='font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;color:#64748b;font-size:14px'>Load feeds to generate report</body></html>"></iframe>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- IOC Detail Panel -->
+<div id="detail-overlay"></div>
+<aside id="ioc-detail-panel" role="complementary" aria-label="IOC Detail">
+  <div class="detail-header">
+    <span class="detail-header-title">IOC Detail</span>
+    <button id="detail-close" class="detail-close-btn" aria-label="Close detail">✕</button>
+  </div>
+  <div class="detail-body">
+    <div id="detail-value" class="detail-value">—</div>
+    <div class="detail-badges">
+      <span id="detail-type"  class="type-badge type-ip  detail-badge">—</span>
+      <span id="detail-risk"  class="risk-badge risk-low detail-badge">—</span>
+      <span id="detail-freq"  style="font-size:12px;color:var(--tx-muted)">—</span>
+    </div>
+    <div class="detail-crs-block">
+      <div class="detail-crs-label">Correlation Risk Score</div>
+      <div class="detail-crs-row">
+        <div class="detail-crs-meter">
+          <div id="detail-crs-fill" class="detail-crs-fill crs-fill-low" style="width:0%"></div>
+        </div>
+        <span id="detail-crs" class="detail-crs-val crs-low">0</span>
+      </div>
+    </div>
+    <div class="detail-meta-grid">
+      <div class="detail-meta-item"><div class="detail-meta-label">Category</div><div class="detail-meta-val" id="detail-category">—</div></div>
+      <div class="detail-meta-item"><div class="detail-meta-label">First Seen</div><div class="detail-meta-val" id="detail-first">—</div></div>
+      <div class="detail-meta-item"><div class="detail-meta-label">Last Seen</div><div class="detail-meta-val" id="detail-last">—</div></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-label">Source Feeds</div>
+      <div id="detail-sources" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-label">Recommended Action</div>
+      <div id="detail-action" class="detail-action-box">—</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-label">Co-occurring IOCs</div>
+      <div id="detail-cooccurring"></div>
+    </div>
+  </div>
+  <div class="detail-footer">
+    <button id="btn-copy-ioc"  class="btn btn-secondary">Copy Value</button>
+    <button id="btn-copy-json" class="btn btn-ghost">Copy as JSON</button>
+  </div>
+</aside>
+
+<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/ti-feedParser.js"></script>
+<script src="js/ti-normalizer.js"></script>
+<script src="js/ti-correlationEngine.js"></script>
+<script src="js/ti-blocklist.js"></script>
+<script src="js/ti-reporter.js"></script>
+<script src="js/ti-app.js"></script>
+</body>
+</html>
