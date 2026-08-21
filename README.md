@@ -158,42 +158,42 @@ Then click **⚡ Load Demo Data** on the dashboard to instantly populate the too
 ┌─────────────────────────────────────────────────────────────┐
 │                     Browser (Client-Side)                   │
 │                                                             │
-│  ┌──────────┐    ┌─────────────────┐    ┌───────────────────┐   │
-│  │  Feed    │───▶│ ti-feedParser.js│───▶│  ti-normalizer    │   │
-│  │  Input   │    │                 │    │  .js              │   │
-│  │(txt/csv/ │    │• TXT/CSV/JSON   │    │• Unified schema   │   │
-│  │ json/    │    │• STIX 2.x       │    │• Category infer   │   │
-│  │ STIX/URL)│    │• Defanging      │    │• URL param strip  │   │
-│  └──────────┘    └─────────────────┘    └────────┬──────────┘   │
-│                                                  │               │
-│                                                 ▼               │
-│                                            ▼               │
-│  ┌───────────────────────────────────────────────────────┐ │
-│  │              ti-correlationEngine.js                  │ │
-│  │                                                       │ │
-│  │  ┌─────────────────┐   ┌────────────────────────┐    │ │
-│  │  │  IOC Store (Map) │   │  CRS Calculator        │    │ │
-│  │  │  key: ioc.value  │   │  1 feed  → 15 (low)   │    │ │
-│  │  │  val: enriched   │   │  2 feeds → 45 (medium)│    │ │
-│  │  │  IOC object      │   │  3 feeds → 72 (high)  │    │ │
-│  │  └─────────────────┘   │  4+ feeds→ 85+(crit.) │    │ │
-│  │                         └────────────────────────┘    │ │
-│  │  ┌──────────────────┐  ┌─────────────────────────┐   │ │
-│  │  │  Subnet Clusters │  │  Cross-Feed Overlap     │   │ │
-│  │  │  /24 grouping    │  │  Matrix                 │   │ │
-│  │  └──────────────────┘  └─────────────────────────┘   │ │
-│  └───────────────────────────────────────────────────────┘ │
+│  ┌──────────┐    ┌─────────────────┐    ┌───────────────────│
+│  │  Feed    │───▶│ ti-feedParser.js│───▶│  ti-normalizer    │
+│  │  Input   │    │                 │    │  .js              │
+│  │(txt/csv/ │    │• TXT/CSV/JSON   │    │• Unified schema   │
+│  │ json/    │    │• STIX 2.x       │    │• Category infer   │
+│  │ STIX/URL)│    │• Defanging      │    │• URL param strip  │
+│  └──────────┘    └─────────────────┘    └────────┬──────────│
+│                                                  │          │
+│                                                  ▼          │
+│                                                  ▼          │
+│  ┌───────────────────────────────────────────────────────┐  │
+│  │              ti-correlationEngine.js                  │  │
+│  │                                                       │  │
+│  │  ┌─────────────────┐   ┌────────────────────────┐     │  │
+│  │  │  IOC Store (Map)│   │  CRS Calculator        │     │  │
+│  │  │  key: ioc.value │   │  1 feed  → 15 (low)    │     │  │
+│  │  │  val: enriched  │   │  2 feeds → 45 (medium) │     │  │
+│  │  │  IOC object     │   │  3 feeds → 72 (high)   │     │  │
+│  │  └─────────────────┘   │  4+ feeds→ 85+(crit.) │      │  │
+│  │                        └────────────────────────┘     │  │
+│  │  ┌──────────────────┐  ┌─────────────────────────┐    │  │
+│  │  │  Subnet Clusters │  │  Cross-Feed Overlap     │    │  │
+│  │  │  /24 grouping    │  │  Matrix                 │    │  │
+│  │  └──────────────────┘  └─────────────────────────┘    │  │
+│  └───────────────────────────────────────────────────────┘  │
 │                             │                               │
-│            ┌────────────────┼────────────────┐             │
-│            ▼                ▼                ▼             │
-│  ┌──────────────┐  ┌──────────────┐  ┌─────────────┐      │
-│  │ ti-blocklist │  │ ti-reporter  │  │  ti-app.js  │      │
-│  │ .js          │  │ .js          │  │ (Controller)│      │
-│  │              │  │              │  │             │      │
-│  │• TXT export  │  │• Chart.js    │  │• State mgmt │      │
-│  │• CSV export  │  │• HTML report │  │• UI routing │      │
-│  │• JSON export │  │• PDF print   │  │• Event bus  │      │
-│  └──────────────┘  └──────────────┘  └─────────────┘      │
+│            ┌────────────────┼────────────────┐              │
+│            ▼                ▼                ▼              │
+│  ┌──────────────┐  ┌──────────────┐  ┌─────────────┐        │
+│  │ ti-blocklist │  │ ti-reporter  │  │  ti-app.js  │        │
+│  │ .js          │  │ .js          │  │ (Controller)│        │
+│  │              │  │              │  │             │        │
+│  │• TXT export  │  │• Chart.js    │  │• State mgmt │        │
+│  │• CSV export  │  │• HTML report │  │• UI routing │        │
+│  │• JSON export │  │• PDF print   │  │• Event bus  │        │
+│  └──────────────┘  └──────────────┘  └─────────────┘        │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -255,7 +255,7 @@ Handles raw text extraction and format detection.
 
 ---
 
-### `ti-normalizer.js` — IOC Normalizer
+### `ti-normalizer.js` — IOC Normalizer13
 
 Converts raw parsed IOCs into a **unified schema**. Also applies type-specific value normalization including **URL tracking-parameter stripping** (see below).
 
@@ -333,31 +333,31 @@ Renders Chart.js charts and generates the standalone HTML TI report.
 
 ### `ti-app.js` — Application Controller
 
-IIFE-scoped orchestrator. Exposes a minimal `window.TIApp` public API.
+## ⚙️ Core Components
 
-| Method | Triggered by |
-|--------|-------------|
-| `openDetail(iocValue)` | Clickable IOC rows |
-| `closeDetail()` | Detail panel ✕ button |
-| `removeFeed(idx)` | Feed list remove button |
-| `filterExplorer(type, risk)` | Dashboard stat cards |
-| `toggleInfo(id)` | Module info banner chevrons |
-| `clearLog()` | Activity log clear button |
+The application is organized into modular JavaScript components responsible for:
+
+- IOC parsing and format detection
+- Data normalization and categorization
+- Cross-feed correlation and deduplication
+- Blocklist generation
+- Reporting and visualization
+- Application state and user interaction
 
 ---
 
 ## 📊 Correlation Risk Score (CRS)
 
-The CRS is a **project-defined, deterministic metric** (0–100) reflecting how many independent TI feeds reported the same indicator. It is **not a claim of confirmed maliciousness** — it is a confidence score based on cross-feed corroboration.
+The Correlation Risk Score is a deterministic project-defined metric that estimates the confidence of an indicator based on how many independent threat intelligence feeds report it.
 
-| Feed Count | CRS Score | Risk Level | Recommended Action |
-|-----------|-----------|------------|-------------------|
-| 1 feed | 15 | **LOW** | Informational — monitor, add to watchlist |
-| 2 feeds | 45 | **MEDIUM** | Corroborated — escalate for analyst review |
-| 3 feeds | 72 | **HIGH** | High confidence — prioritize analyst review and blocking according to policy |
-| 4+ feeds | 85–100 | **CRITICAL** | Highly corroborated — prioritize blocking and investigation |
+| Feed Count | CRS | Risk Level |
+|---|---:|---|
+| 1 Feed | 15 | Low / Informational |
+| 2 Feeds | 45 | Medium |
+| 3 Feeds | 72 | High |
+| 4+ Feeds | 85–100 | Critical |
 
-> **Why deterministic scoring?** Every analyst running the same feeds gets the same score. No model drift, no training data, no opaque weights. Fully auditable and suitable for regulated environments.
+> The CRS is a correlation-confidence metric and does not independently confirm that an indicator is malicious.
 
 ---
 
@@ -376,44 +376,36 @@ The CRS is a **project-defined, deterministic metric** (0–100) reflecting how 
 
 ---
 
-## 📄 Feed Formats Supported
+## 📥 Supported Input Formats
 
-### Plain Text (TXT)
-```
-# Feodo Tracker C2 IPs
+TI-Aggregator supports multiple threat intelligence feed formats:
+
+### Plain Text
+
+```text
 185.220.101.1
 45.146.164.110
-evil-domain.ru
+evil-domain.example
 ```
-
 ### CSV
 ```csv
 ioc,type,category,confidence
 185.220.101.1,ip,botnet,high
-evil-domain.ru,domain,phishing,medium
+evil-domain.example,domain,phishing,medium
 ```
 
 ### JSON (Generic / OTX)
 ```json
-[
-  { "ioc": "185.220.101.1", "type": "ip", "tags": ["botnet"] },
-  { "indicator": "evil.ru", "category": "c2" }
-]
-```
-
-### STIX 2.x Bundle
-```json
 {
-  "type": "bundle",
-  "objects": [
-    {
-      "type": "indicator",
-      "pattern": "[ipv4-addr:value = '185.220.101.1']"
-    }
-  ]
+  "ioc": "185.220.101.1",
+  "type": "ip"
 }
 ```
 
+### STIX 2.x Bundle
+```
+Basic indicator extraction from STIX bundle structures is supported.
+```
 ---
 
 ## 🚦 Getting Started
@@ -545,89 +537,62 @@ value,type,risk_level,crs_score,frequency,category,sources,first_seen,last_seen
 
 ---
 
-## 🧪 Test Suite
+## 🧪 Testing
+
+The project includes a Node.js test harness covering core functionality such as:
+
+- IOC extraction and classification
+- URL normalization and defanging
+- Private IP filtering
+- CIDR handling
+- Cross-feed deduplication
+- Source tracking
+- Subnet clustering
+- Hash classification
+- Export validation
+
+Run the test suite with:
 
 ```bash
 node test-harness.js
 ```
 
-13 tests covering core parsing, normalization, correlation, and blocklist logic:
-
-| Test | Validates |
-|------|-----------|
-| T1 | IOC type extraction (all 5 types) |
-| T2 | Defanging (6 patterns) |
-| T3 | Private IP filtering (RFC 1918 + loopback + APIPA) |
-| T4 | CRS scoring at all 4 risk bands (15/45/72/85) |
-| T5 | Cross-feed deduplication and source tracking |
-| T6 | Subnet clustering (/24 grouping) |
-| T7 | Hash type classification by length |
-| T8 | CSV format auto-detection |
-| T9 | STIX 2.x bundle pattern extraction |
-| T10 | Normalization schema completeness (8 fields) |
-| T11 | `getStats()` accuracy by type |
-| T12 | Blocklist filtering (all/high+/critical + TXT/CSV/JSON validity) |
-| **T13** | **URL tracking-parameter stripping** — utm_*, fbclid, gclid, msclkid, mixed params, case-insensitivity, fragment preservation, non-URL regression |
-
 ---
 
-## 🌐 Browser Compatibility
+## 🌐 Browser Support
 
-| Browser | Min Version | Status |
-|---------|------------|--------|
-| Google Chrome | 90+ | ✅ Fully supported |
-| Mozilla Firefox | 88+ | ✅ Fully supported |
-| Microsoft Edge | 90+ | ✅ Fully supported |
-| Safari | 14+ | ✅ Fully supported |
-| Opera | 76+ | ✅ Fully supported |
-| IE 11 | — | ❌ Not supported |
+TI-Aggregator is designed for modern browsers, including current versions of Chrome, Firefox, Edge, Safari, and other Chromium-based browsers.
+
+Internet Explorer is not supported.
 
 ---
 
 ## 📁 Project Structure
 
-```
+```text
 ti-aggregator/
-│
-├── ti-aggregator.html            # Main application shell (SOC console UI)
-│
+├── ti-aggregator.html       # Main application
 ├── css/
-│   └── ti-aggregator.css         # Professional dark navy SOC theme
-│                                 # 47 CSS custom properties, animations, layout
-│
+│   └── ti-aggregator.css    # Application styles
 ├── js/
-│   ├── ti-feedParser.js          # Format detection, IOC extraction, defanging
-│   ├── ti-normalizer.js          # Schema normalization, category inference
-│   ├── ti-correlationEngine.js   # CRS scoring, deduplication, subnet clustering
-│   ├── ti-blocklist.js           # Blocklist generation & browser file download
-│   ├── ti-reporter.js            # Chart.js rendering, HTML report generation
-│   └── ti-app.js                 # App controller, state, demo data, public API
-│
-├── test-harness.js               # Node.js logic accuracy test suite (13 tests)
-└── README.md                     # This file
+│   ├── ti-feedParser.js     # Feed parsing and IOC extraction
+│   ├── ti-normalizer.js     # IOC normalization
+│   ├── ti-correlationEngine.js # Cross-feed correlation
+│   ├── ti-blocklist.js      # Blocklist generation
+│   ├── ti-reporter.js       # Reporting and export
+│   └── ti-app.js            # Application controller
+├── test-harness.js          # Test suite
+└── README.md
 ```
-
-**Script load order** (dependency-correct):
-```
-ti-feedParser → ti-normalizer → ti-correlationEngine → ti-blocklist → ti-reporter → ti-app
-```
-
 ---
 
-## 🎨 Design Philosophy
+## 🎨 Design Principles
 
-| Decision | Rationale |
-|---------|-----------|
-| Dark navy theme (`#07101c`) | Standard for security tooling; reduces eye strain in SOC environments |
-| JetBrains Mono for IOC values | Monospace fonts make hash/IP comparison faster |
-| Inter for UI chrome | Maximum legibility at small sizes for dense data |
-| 47 CSS custom properties | Consistent, themeable design system |
-| Staggered row animations | Visual confirmation that new data has loaded |
-| Animated CRS counters | Draws attention to risk changes |
-| Clickable stat cards | Zero-click navigation to pre-filtered views |
-| Collapsible module info | Progressive disclosure — experts hide, learners expand |
-| IIFE pattern in app.js | Encapsulates all state; prevents global namespace pollution |
-| No AI/ML | Fully deterministic scoring — auditable in regulated environments |
+- Security-focused interface with clear data hierarchy
+- Modular, dependency-light architecture
+- Deterministic and explainable correlation logic
+- No telemetry or persistent tracking
+- Client-side processing for a simple deployment model
 
 ---
 
@@ -653,17 +618,6 @@ node test-harness.js
 3. Add tests to `test-harness.js` for any new parsing or scoring logic
 4. Ensure all tests pass before submitting a PR
 5. Submit a Pull Request with a clear description
-
-### Suggested Enhancements
-
-- [ ] IPv6 address support
-- [ ] MISP event format import
-- [ ] CVE identifier extraction (e.g. `CVE-2024-1234`)
-- [ ] ASN / geolocation enrichment (via offline DB)
-- [ ] Offline Chart.js bundle (remove CDN dependency)
-- [ ] IndexedDB persistence across browser sessions
-- [ ] Custom CRS weighting by feed trust level
-- [ ] Dark/Light theme toggle
 
 ---
 
